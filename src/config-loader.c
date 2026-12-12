@@ -33,6 +33,10 @@ bool load_config_file(const char* path)
         struct stat fstat;
         stat(path, &fstat);
         size_t filesize = (size_t)fstat.st_size;
+        if (filesize == 0)
+        {
+                return true;
+        }
         char buffer[filesize + 1];
         fread(buffer, fstat.st_size, 1, file);
     #else
@@ -46,6 +50,10 @@ bool load_config_file(const char* path)
             LARGE_INTEGER large_int;
             GetFileSizeEx(file_handle, &large_int);
             size_t filesize = (size_t)large_int.QuadPart;
+            if (filesize == 0)
+            {
+                return true;
+            }
             char buffer[filesize + 1];
             DWORD bytes_read;
             ReadFile(file_handle, buffer, filesize, &bytes_read, NULL);

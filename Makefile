@@ -1,26 +1,33 @@
-all: windows linux
+all: test
 
 CFLAGS_ALL = -Wall -Wextra -Wno-unused-parameter -Iinclude -lSDL3 -lSDL3_ttf -lm
 CFLAGS_LINUX = -Llib/linux `pkg-config --libs fontconfig`
+CFLAGS_WINDOWS = -Llib/windows -lkernel32 -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lversion -luuid -ladvapi32 -lsetupapi -lcfgmgr32 -lshell32 -lrpcrt4 -static
 
-linux:
+SOURCE_FILES = `ls -d src/*`
+
+test: linux-test windows-test
+
+linux-test:
 	mkdir -p bin
 	mkdir -p bin/test
-	gcc src/main.c src/config-loader.c -o bin/test/simply-vim ${CFLAGS_ALL} ${CFLAGS_LINUX}
-windows:
+	gcc ${SOURCE_FILES} -o bin/test/simply-vim ${CFLAGS_ALL} ${CFLAGS_LINUX}
+windows-test:
 	mkdir -p bin
 	mkdir -p bin/test
-	x86_64-w64-mingw32-gcc src/main.c src/config-loader.c -o bin/test/simply-vim.exe -Wall -Wextra -Wno-unused-parameter -Iinclude -static -Llib/windows -lSDL3 -lSDL3_ttf -lm -lkernel32 -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lversion -luuid -ladvapi32 -lsetupapi -lcfgmgr32 -lshell32 -lrpcrt4
+	x86_64-w64-mingw32-gcc ${SOURCE_FILES} -o bin/test/simply-vim.exe ${CFLAGS_ALL} ${CFLAGS_WINDOWS}
 
 release: linux-release windows-release
 
 linux-release:
 	mkdir -p bin
 	mkdir -p bin/release
-	gcc src/main.c src/config-loader.c -o bin/release/simply-vim -Wall -Wextra -Wno-unused-parameter -Iinclude -Llib/linux -lSDL3 -lSDL3_ttf -lm -O3
+	gcc ${SOURCE_FILES} -o bin/release/simply-vim ${CFLAGS_ALL} ${CFLAGS_LINUX} -O3
+
 windows-release:
 	mkdir -p bin
 	mkdir -p bin/release
-	x86_64-w64-mingw32-gcc src/main.c src/config-loader.c -o bin/release/simply-vim.exe -Wall -Wextra -Wno-unused-parameter -Iinclude -static -Llib/windows -lSDL3 -lSDL3_ttf -lm -lkernel32 -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lversion -luuid -ladvapi32 -lsetupapi -lcfgmgr32 -lshell32 -lrpcrt4 -O3
+	x86_64-w64-mingw32-gcc ${SOURCE_FILES} -o bin/release/simply-vim.exe ${CFLAGS_ALL} ${CFLAGS_WINDOWS} -O3
+
 clean:
-	rm -rf bin
+	rm -rf bin/{release, test}/*

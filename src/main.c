@@ -40,8 +40,6 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     SDL_SetRenderVSync(renderer, 1);
 
     //SDL_Log("SDL_Renderer: %s", SDL_GetRendererName(renderer));
-    char font_path[PATH_MAX];
-    SDL_Log("path: %s", font_path);
 
     const char *path = "tmp/config.cfg";
     if (!load_config_file(path))
@@ -133,6 +131,6 @@ bool get_system_font_path(const char *name, char *out)
         {
             FcObjectSetDestroy(objects);
         }
-        return true;
     #endif
+    return true;
 }
