@@ -84,7 +84,7 @@ bool load_font(SDL_Window *window, TTF_Font **font, const char *font_family, con
         SDL_Log("Couldn't get hdc window property: %s", SDL_GetError());
         return false;
     }
-    HFONT hfont = CreateFontA(0, 0, 0, 0, FW_DONTCARE, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH, "Impact");
+    HFONT hfont = CreateFontA(0, 0, 0, 0, FW_DONTCARE, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH, font_family);
     HGDIOBJ res = SelectObject(hdc, hfont);
     if (res == NULL || res == HGDI_ERROR)
     {
