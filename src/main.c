@@ -2,9 +2,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_ttf/SDL_ttf.h>
-#include "defaults.h"
-#include "config-loader.h"
-#include "config-values.h"
+#include "config.h"
 //#include "font-loader.h"
 
 #ifdef __linux__
@@ -13,11 +11,20 @@
 
 static SDL_Window *window = NULL;
 static SDL_Renderer *renderer = NULL;
-static TTF_Font *font = NULL;
+//static TTF_Font *font = NULL;
 //static SDL_Texture *texture = NULL;
 
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
 {
+    load_config_default_values();
+
+    const char *path = "tmp/config.ini";
+    if (!load_config_file(path))
+    {
+        SDL_Log("Failed to parse config file %s, exiting", path);
+        return SDL_APP_FAILURE;
+    }
+
     SDL_SetAppMetadata("Simply Vim", "1.0", "com.azilcoff.simply-vim");
 
     if (!SDL_Init(SDL_INIT_VIDEO))
@@ -33,7 +40,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
 
     //SDL_SetHint(SDL_HINT_RENDER_DRIVER, "vulkan");
 
-    if (!SDL_CreateWindowAndRenderer("Simply Vim", DEFAULT_WINDOW_WIDTH, DEFAULT_WINDOW_HEIGHT, SDL_WINDOW_RESIZABLE, &window, &renderer))
+    if (!SDL_CreateWindowAndRenderer("Simply Vim", configuration.initial_window_width, configuration.initial_window_height, SDL_WINDOW_RESIZABLE, &window, &renderer))
     {
         SDL_Log("Couldn't create window/renderer: %s", SDL_GetError());
         return SDL_APP_FAILURE;
@@ -42,16 +49,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
 
     //SDL_Log("SDL_Renderer: %s", SDL_GetRendererName(renderer));
 
-
-    const char *path = "tmp/config.cfg";
-    if (!load_config_file(path))
-    {
-        SDL_Log("Failed to parse config file %s, exiting", path);
-        return SDL_APP_FAILURE;
-    }
-
     /*
-    if (!load_font(window, &font, "Impact", 32.0f))
+    if (!load_font(window, &font, configuration.font_family, 32.0f))
     {
         SDL_Log("Failed to load font");
         return SDL_APP_FAILURE;
@@ -90,8 +89,9 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
 
 SDL_AppResult SDL_AppIterate(void *appstate)
 {
-    SDL_SetRenderDrawColor(renderer, background_red, background_green, background_blue, SDL_ALPHA_OPAQUE);
+    SDL_SetRenderDrawColor(renderer, configuration.background_red, configuration.background_green, configuration.background_blue, SDL_ALPHA_OPAQUE);
     SDL_RenderClear(renderer);
+
     /*
     const SDL_FRect dstrect = { 0.0f, 0.0f, (float)texture->w, (float)texture->h };
     SDL_RenderTexture(renderer, texture, NULL, &dstrect);
@@ -104,8 +104,10 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 
 void SDL_AppQuit(void *appstate, SDL_AppResult result)
 {
-    //SDL_DestroyTexture(texture);
+    /*
+    SDL_DestroyTexture(texture);
     TTF_CloseFont(font);
+    */
     TTF_Quit();
     #ifdef __linux__
         FcFini();

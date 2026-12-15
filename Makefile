@@ -1,6 +1,6 @@
 all: test
 
-CFLAGS_ALL = -Wall -Wextra -Wno-unused-parameter -Iinclude -lSDL3 -lSDL3_ttf -lm
+CFLAGS_ALL = -Wall -Wextra -Wno-unused-parameter -Iinclude -lSDL3 -lSDL3_ttf -lini -DINI_HANDLER_LINENO -lm
 CFLAGS_LINUX = -Llib/linux `pkg-config --libs fontconfig`
 CFLAGS_WINDOWS = -Llib/windows -lkernel32 -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lversion -luuid -ladvapi32 -lsetupapi -lcfgmgr32 -lshell32 -lrpcrt4 -static
 
